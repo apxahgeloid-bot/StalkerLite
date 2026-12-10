@@ -38,26 +38,19 @@ jobs:
       - name: Fix broken resource references
         run: |
           for f in $(find . -name styles.xml -path '*/res/values/*'); do
-            echo "=== FILE: $f (BEFORE) ==="
-            cat "$f"
             sed -i -E 's/parent="[^"]*#[^"]*"/parent=""/g' "$f"
             sed -i -E '/<item[^>]*>[^<]*#[^<]*<\/item>/d' "$f"
-            echo "=== FILE: $f (AFTER) ==="
-            cat "$f"
           done
 
-      - name: Inspect GameEngine and Items
+      - name: Fix GameEngine.java
         run: |
           F=app/src/main/java/com/stalker/lite/GameEngine.java
-          echo "=== ALL JAVA FILES ==="
-          find app/src/main/java -name '*.java'
-          echo "=== GameEngine.java lines 1-120 ==="
-          cat -n "$F" | sed -n '1,120p'
-          echo "=== GameEngine.java lines 121-260 ==="
-          cat -n "$F" | sed -n '121,260p'
-          echo "=== Items class definition ==="
-          grep -rn "class Items" app/src/main/java || true
-          grep -rn -A 25 "class Items" app/src/main/java || true
+          sed -i 's/public int itemTotal(Items def) {/public int itemTotal(String id) {/' "$F"
+          sed -i 's/o\.id\.equals(def\.id)/o.id.equals(id)/' "$F"
+          echo "=== itemTotal AFTER FIX ==="
+          sed -n '50,55p' "$F"
+          echo "=== CALL SITES of itemTotal ==="
+          grep -rn "itemTotal(" app/src/main/java
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
