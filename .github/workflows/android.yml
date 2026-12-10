@@ -35,6 +35,12 @@ jobs:
           cp /tmp/fixed-build.gradle build.gradle
           ls -la
 
+      - name: Fix broken resource reference
+        run: |
+          sed -i 's/#lalala//g' app/src/main/res/values/styles.xml
+          echo '--- styles.xml after fix ---'
+          cat app/src/main/res/values/styles.xml
+
       - name: Build APK
         run: gradle assembleDebug --no-daemon
 
