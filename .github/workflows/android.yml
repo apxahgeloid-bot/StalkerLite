@@ -35,11 +35,15 @@ jobs:
           cp /tmp/fixed-build.gradle build.gradle
           ls -la
 
-      - name: Fix broken resource reference
+      - name: Fix broken resource references
         run: |
-          sed -i 's/#lalala//g' app/src/main/res/values/styles.xml
-          echo '--- styles.xml after fix ---'
-          cat app/src/main/res/values/styles.xml
+          for f in $(find . -name styles.xml -path '*/res/values/*'); do
+            echo "=== FILE: $f ==="
+            cat "$f"
+            sed -i -E 's/parent="[^"]*#[^"]*"/parent=""/g' "$f"
+            echo "=== AFTER FIX ==="
+            cat "$f"
+          done
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
