@@ -46,14 +46,18 @@ jobs:
             cat "$f"
           done
 
-      - name: Fix GameEngine.java
+      - name: Inspect GameEngine and Items
         run: |
           F=app/src/main/java/com/stalker/lite/GameEngine.java
-          echo "=== BEFORE FIX (lines 45-60) ==="
-          sed -n '45,60p' "$F"
-          sed -i '52c\        for (OwnedItem o : bag) { if (o.id.equals(def.id)) return o.count; }' "$F"
-          echo "=== AFTER FIX (lines 45-60) ==="
-          sed -n '45,60p' "$F"
+          echo "=== ALL JAVA FILES ==="
+          find app/src/main/java -name '*.java'
+          echo "=== GameEngine.java lines 1-120 ==="
+          cat -n "$F" | sed -n '1,120p'
+          echo "=== GameEngine.java lines 121-260 ==="
+          cat -n "$F" | sed -n '121,260p'
+          echo "=== Items class definition ==="
+          grep -rn "class Items" app/src/main/java || true
+          grep -rn -A 25 "class Items" app/src/main/java || true
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
