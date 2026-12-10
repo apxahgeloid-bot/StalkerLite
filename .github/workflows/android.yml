@@ -38,10 +38,12 @@ jobs:
       - name: Fix broken resource references
         run: |
           for f in $(find . -name styles.xml -path '*/res/values/*'); do
-            echo "=== FILE: $f ==="
+            echo "=== FILE: $f (BEFORE) ==="
             cat "$f"
             sed -i -E 's/parent="[^"]*#[^"]*"/parent=""/g' "$f"
-            echo "=== AFTER FIX ==="
+            sed -i -E '/<item[^>]*>[^<]*#[^<]*<\/item>/d' "$f"
+            grep -n '#' "$f" || true
+            echo "=== FILE: $f (AFTER) ==="
             cat "$f"
           done
 
