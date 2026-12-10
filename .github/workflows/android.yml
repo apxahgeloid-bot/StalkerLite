@@ -42,10 +42,18 @@ jobs:
             cat "$f"
             sed -i -E 's/parent="[^"]*#[^"]*"/parent=""/g' "$f"
             sed -i -E '/<item[^>]*>[^<]*#[^<]*<\/item>/d' "$f"
-            grep -n '#' "$f" || true
             echo "=== FILE: $f (AFTER) ==="
             cat "$f"
           done
+
+      - name: Fix GameEngine.java
+        run: |
+          F=app/src/main/java/com/stalker/lite/GameEngine.java
+          echo "=== BEFORE FIX (lines 45-60) ==="
+          sed -n '45,60p' "$F"
+          sed -i '52c\        for (OwnedItem o : bag) { if (o.id.equals(def.id)) return o.count; }' "$F"
+          echo "=== AFTER FIX (lines 45-60) ==="
+          sed -n '45,60p' "$F"
 
       - name: Build APK
         run: gradle assembleDebug --no-daemon
